@@ -1,13 +1,15 @@
 # Publishes the fork's CUDA overlay image (Dockerfile.fork) to GHCR so Unraid can
-# track updates for the Crowbarr container. Runs after "Tests" passes on a push to
-# main, or by hand from the Actions tab. Fork-only: not intended for upstream PRs.
+# track updates for the Crowbarr container. Production runs the next-round branch,
+# so this builds next-round: after "Tests" passes on a push to it, or by hand from
+# the Actions tab. The workflow file itself must live on the default branch (main)
+# for workflow_run to fire. Fork-only: not intended for upstream PRs.
 name: Fork image
 
 on:
   workflow_run:
     workflows: [Tests]
     types: [completed]
-    branches: [main]
+    branches: [next-round]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.event.workflow_run.head_sha || 'next-round' }}
 
       - id: sha
         run: echo "short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
